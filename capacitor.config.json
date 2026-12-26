@@ -1,8 +1,0 @@
-{
-  "appId": "vn.dungtuyendung.chauson.admin",
-  "appName": "Admin Châu Sơn",
-  "webDir": "www",
-  "server": {
-    "androidScheme": "https"
-  }
-}
