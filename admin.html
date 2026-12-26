@@ -238,8 +238,7 @@
         const res = await fetch(`https://ntfy.sh/${CHANNEL}/json?poll=1&since=24h`);
         if (!res.ok) return;
         document.getElementById('conn-text').textContent = 'Đã kết nối đám mây trực tuyến';
-        const lines = (await res.text()).split('
-').filter(Boolean);
+        const lines = (await res.text()).split('\n').filter(Boolean);
         for (const line of lines) {
           try {
             const pkt = JSON.parse(line);
@@ -343,8 +342,7 @@
     document.getElementById('btn-export').addEventListener('click', () => {
       const headers = ['Ma HS', 'Thoi gian', 'Ho ten', 'SDT', 'Nam sinh', 'Gioi tinh', 'Que quan', 'Cong ty', 'Thoi gian lam', 'Ghi chu', 'Trang thai'];
       const rows = records.map(r => [r.code, r.submittedAt, r.fullname, `'${r.phone}`, r.birthyear, r.gender, r.hometown, r.company, r.starttime, r.note, r.status || 'Mới đăng ký']);
-      const csv = '﻿' + [headers, ...rows].map(row => row.map(c => `"${String(c || '').replace(/"/g, '""')}"`).join(',')).join('
-');
+      const csv = '﻿' + [headers, ...rows].map(row => row.map(c => `"${String(c || '').replace(/"/g, '""')}"`).join(',')).join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
       a.download = 'Ung_Vien_KCN_Chau_Son.csv';
