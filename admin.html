@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>App Quản Trị - Dung Tuyển Dụng KCN Châu Sơn</title>
+  <meta name="theme-color" content="#070E26" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Admin Châu Sơn" />
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    body { background: #040817; color: #0f172a; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    .tab-btn.active { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; border-color: #ea580c; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100">
+  <!-- Login Gate -->
+  <div id="login-screen" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-2 border-amber-400/50">
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-12 h-12 rounded-2xl bg-slate-950 text-amber-400 flex items-center justify-center text-xl">
+          <i class="fa-solid fa-mobile-screen-button"></i>
+        </div>
+        <div>
+          <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase">App Quản Trị iOS & Android</span>
+          <h1 class="text-lg font-black text-slate-900">Dung Tuyển Dụng KCN Châu Sơn</h1>
+          <p class="text-xs text-slate-500 font-semibold">Chị Nguyễn Dung • 0983.269.060</p>
+        </div>
+      </div>
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-black uppercase text-slate-700 mb-1">Mật khẩu quản trị</label>
+          <input id="pass-input" type="password" required placeholder="Mặc định: 0983269060" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-orange-500 outline-none font-bold" />
+          <p id="pass-error" class="hidden text-xs font-bold text-red-600 mt-1">Mật khẩu chưa đúng!</p>
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-red-600 text-white font-black text-sm shadow-lg">
+          Mở App Quản Trị
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- App Header -->
+  <header class="bg-slate-950 text-white px-4 py-3.5 sticky top-0 z-30 border-b border-white/10">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 text-slate-950 flex items-center justify-center font-black">
+          <i class="fa-solid fa-bell"></i>
+        </div>
+        <div>
+          <div class="text-sm sm:text-base font-black">APP QUẢN TRỊ KCN CHÂU SƠN</div>
+          <div class="text-[11px] text-emerald-300 font-bold flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span id="conn-text">Đang kết nối đám mây...</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btn-install-app" class="hidden px-3 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">
+          <i class="fa-solid fa-download mr-1"></i>Tải App
+        </button>
+        <button id="btn-test-ring" class="px-3 py-2 rounded-xl bg-sky-500 text-white font-extrabold text-xs">
+          <i class="fa-solid fa-volume-high mr-1"></i>Chuông 5s
+        </button>
+        <button id="btn-export" class="px-3 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">
+          <i class="fa-solid fa-file-excel mr-1"></i>Excel
+        </button>
+        <button id="btn-sync" class="px-3 py-2 rounded-xl bg-white/10 text-white font-bold text-xs">
+          <i class="fa-solid fa-rotate"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- iOS Install Hint Banner -->
+  <div id="ios-hint" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs text-amber-950 font-semibold text-center">
+    Trên iPhone (Safari): bấm nút <strong>Chia sẻ</strong> <i class="fa-solid fa-arrow-up-from-bracket"></i> → chọn <strong>Thêm vào MH chính</strong> để cài app quản trị.
+  </div>
+
+  <main class="max-w-6xl w-full mx-auto p-4 space-y-4 flex-1">
+    <!-- KPIs -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200">
+        <div class="text-[11px] font-black text-slate-400 uppercase">Tổng hồ sơ</div>
+        <div id="k-total" class="text-2xl font-black text-slate-900">0</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border-l-4 border-l-amber-500 border border-slate-200">
+        <div class="text-[11px] font-black text-amber-700 uppercase">Mới chờ gọi</div>
+        <div id="k-new" class="text-2xl font-black text-amber-600">0</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border-l-4 border-l-sky-500 border border-slate-200">
+        <div class="text-[11px] font-black text-sky-700 uppercase">Đã gọi / Hẹn PV</div>
+        <div id="k-pv" class="text-2xl font-black text-sky-600">0</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border-l-4 border-l-emerald-500 border border-slate-200">
+        <div class="text-[11px] font-black text-emerald-700 uppercase">Đã nhận việc</div>
+        <div id="k-done" class="text-2xl font-black text-emerald-600">0</div>
+      </div>
+    </div>
+
+    <!-- Filter & Tabs -->
+    <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-3">
+      <div class="flex gap-1.5 overflow-x-auto pb-1" id="tabs">
+        <button data-tab="all" class="tab-btn active px-3 py-1.5 rounded-xl border text-xs font-black whitespace-nowrap">Tất cả</button>
+        <button data-tab="Mới đăng ký" class="tab-btn px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap">Mới đăng ký</button>
+        <button data-tab="Đã gọi điện" class="tab-btn px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap">Đã gọi điện</button>
+        <button data-tab="Hẹn phỏng vấn" class="tab-btn px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap">Hẹn PV</button>
+        <button data-tab="Đã nhận việc" class="tab-btn px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap">Đã nhận việc</button>
+      </div>
+      <input id="search-inp" type="text" placeholder="Tìm tên, SĐT, mã HS, quê quán, công ty..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-orange-500" />
+    </div>
+
+    <!-- List -->
+    <div id="applicants-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+  </main>
+
+  <script>
+    const CHANNEL = 'dung-tuyen-dung-chau-son-0983269060-hanam-live';
+    const STORAGE_KEY = 'admin_app_chau_son_records_v1';
+    const ADMIN_PASS_KEY = 'admin_app_chau_son_pass_v1';
+    let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let activeTab = 'all';
+    let knownCodes = new Set(records.map(r => r.code).filter(Boolean));
+    let isInitialPoll = false;
+    let deferredPrompt = null;
+    let audioCtx = null;
+    let ringTimers = [];
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+    if (isIos && !isStandalone) {
+      document.getElementById('ios-hint').classList.remove('hidden');
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('btn-install-app');
+      btn.classList.remove('hidden');
+      btn.onclick = async () => {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        btn.classList.add('hidden');
+      };
+    });
+
+    function getPass() {
+      return localStorage.getItem(ADMIN_PASS_KEY) || '0983269060';
+    }
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = document.getElementById('pass-input').value.trim();
+      if (val === getPass()) {
+        document.getElementById('login-screen').classList.add('hidden');
+        unlockAudio();
+        pollRelay();
+        render();
+      } else {
+        document.getElementById('pass-error').classList.remove('hidden');
+      }
+    });
+
+    function unlockAudio() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    }
+
+    function stopRing() {
+      ringTimers.forEach(clearTimeout);
+      ringTimers = [];
+    }
+
+    function playRing5s() {
+      unlockAudio();
+      stopRing();
+      if (!audioCtx) return;
+      const burst = (offset) => {
+        const now = audioCtx.currentTime + offset;
+        [[0, 1174.66, 1567.98], [0.25, 1318.51, 1760], [0.5, 1174.66, 1567.98], [0.75, 1318.51, 1760]].forEach(([t, f1, f2]) => {
+          const o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o1.type = 'triangle'; o2.type = 'sine';
+          o1.frequency.setValueAtTime(f1, now + t); o2.frequency.setValueAtTime(f2, now + t);
+          g.gain.setValueAtTime(0.001, now + t);
+          g.gain.exponentialRampToValueAtTime(0.4, now + t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + t + 0.25);
+          o1.connect(g); o2.connect(g); g.connect(audioCtx.destination);
+          o1.start(now + t); o2.start(now + t);
+          o1.stop(now + t + 0.28); o2.stop(now + t + 0.28);
+        });
+      };
+      burst(0.02);
+      ringTimers.push(setTimeout(() => burst(0.02), 1750), setTimeout(() => burst(0.02), 3500));
+    }
+
+    function upsertRecord(item) {
+      const idx = records.findIndex(r => r.code === item.code);
+      if (idx >= 0) records[idx] = { ...records[idx], ...item };
+      else records.unshift(item);
+      records.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function handleEnvelope(env) {
+      if (!env || env.channel !== CHANNEL || !env.data) return;
+      const d = env.data;
+      if (env.type === 'NEW_APPLICANT') {
+        const isNew = d.code && !knownCodes.has(d.code);
+        if (d.code) knownCodes.add(d.code);
+        upsertRecord(d);
+        render();
+        if (isNew && isInitialPoll) {
+          playRing5s();
+          if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
+        }
+      } else if (env.type === 'UPDATE_STATUS') {
+        upsertRecord({ code: d.code, status: d.status });
+        render();
+      } else if (env.type === 'DELETE_APPLICANT') {
+        records = records.filter(r => r.code !== d.code);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        render();
+      }
+    }
+
+    async function pollRelay() {
+      try {
+        const res = await fetch(`https://ntfy.sh/${CHANNEL}/json?poll=1&since=24h`);
+        if (!res.ok) return;
+        document.getElementById('conn-text').textContent = 'Đã kết nối đám mây trực tuyến';
+        const lines = (await res.text()).split('
+').filter(Boolean);
+        for (const line of lines) {
+          try {
+            const pkt = JSON.parse(line);
+            if (pkt.event === 'message' && pkt.message) {
+              handleEnvelope(JSON.parse(pkt.message));
+            }
+          } catch (_) {}
+        }
+        isInitialPoll = true;
+      } catch (_) {
+        document.getElementById('conn-text').textContent = 'Đang thử kết nối lại...';
+      }
+    }
+
+    function startSSE() {
+      try {
+        const es = new EventSource(`https://ntfy.sh/${CHANNEL}/sse?since=all`);
+        es.onopen = () => {
+          document.getElementById('conn-text').textContent = 'Đã kết nối đám mây trực tuyến';
+          setTimeout(() => { isInitialPoll = true; }, 1500);
+        };
+        es.onmessage = (e) => {
+          try {
+            const pkt = JSON.parse(e.data);
+            if (pkt.event === 'message' && pkt.message) handleEnvelope(JSON.parse(pkt.message));
+          } catch (_) {}
+        };
+      } catch (_) {}
+      setInterval(pollRelay, 6000);
+    }
+
+    async function pushStatus(code, status) {
+      upsertRecord({ code, status });
+      render();
+      try {
+        await fetch(`https://ntfy.sh/${CHANNEL}`, {
+          method: 'POST',
+          body: JSON.stringify({ type: 'UPDATE_STATUS', channel: CHANNEL, ts: Date.now(), data: { code, status } })
+        });
+      } catch (_) {}
+    }
+
+    function render() {
+      const q = (document.getElementById('search-inp').value || '').trim().toLowerCase();
+      document.getElementById('k-total').textContent = records.length;
+      document.getElementById('k-new').textContent = records.filter(r => !r.status || r.status === 'Mới đăng ký').length;
+      document.getElementById('k-pv').textContent = records.filter(r => r.status === 'Đã gọi điện' || r.status === 'Hẹn phỏng vấn').length;
+      document.getElementById('k-done').textContent = records.filter(r => r.status === 'Đã nhận việc').length;
+
+      const filtered = records.filter(r => {
+        const st = r.status || 'Mới đăng ký';
+        const matchTab = activeTab === 'all' || st === activeTab;
+        const matchQ = !q || [r.code, r.fullname, r.phone, r.hometown, r.company, r.note].some(x => (x || '').toLowerCase().includes(q));
+        return matchTab && matchQ;
+      });
+
+      const listEl = document.getElementById('applicants-list');
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="col-span-full bg-white rounded-2xl p-8 text-center text-slate-500 text-sm font-bold">Chưa có hồ sơ phù hợp.</div>';
+        return;
+      }
+
+      const opts = ['Mới đăng ký', 'Đã gọi điện', 'Hẹn phỏng vấn', 'Đã nhận việc', 'Không liên lạc được'];
+      listEl.innerHTML = filtered.map(r => `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-950 text-amber-300 text-xs font-black">${r.code || 'CS-MỚI'}</span>
+            <span class="text-[11px] text-slate-400">${r.submittedAt || ''}</span>
+          </div>
+          <div>
+            <div class="text-base font-black text-slate-900">${r.fullname || ''} <span class="text-xs font-bold text-slate-500">(${r.gender || ''} • SN ${r.birthyear || ''})</span></div>
+            <div class="text-sm font-black text-orange-600">${r.phone || ''} • <span class="text-slate-700 font-bold">${r.hometown || ''}</span></div>
+          </div>
+          <div class="text-xs font-bold text-slate-700 bg-slate-50 rounded-xl p-2.5">
+            <div>${r.company || ''}</div>
+            <div class="text-sky-700 mt-0.5">${r.starttime || ''}</div>
+            ${r.note && r.note !== 'Không có' ? `<div class="text-amber-800 mt-1">Ghi chú: ${r.note}</div>` : ''}
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <a href="tel:${r.phone || ''}" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-black"><i class="fa-solid fa-phone mr-1"></i>Gọi</a>
+            <a href="https://zalo.me/${r.phone || ''}" target="_blank" class="px-3 py-2 rounded-xl bg-sky-500 text-white text-xs font-black">Zalo</a>
+            <select onchange="pushStatus('${r.code}', this.value)" class="ml-auto px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-extrabold bg-white">
+              ${opts.map(o => `<option value="${o}" ${(r.status || 'Mới đăng ký') === o ? 'selected' : ''}>${o}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('#tabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll('#tabs .tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        render();
+      });
+    });
+
+    document.getElementById('search-inp').addEventListener('input', render);
+    document.getElementById('btn-test-ring').addEventListener('click', playRing5s);
+    document.getElementById('btn-sync').addEventListener('click', pollRelay);
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const headers = ['Ma HS', 'Thoi gian', 'Ho ten', 'SDT', 'Nam sinh', 'Gioi tinh', 'Que quan', 'Cong ty', 'Thoi gian lam', 'Ghi chu', 'Trang thai'];
+      const rows = records.map(r => [r.code, r.submittedAt, r.fullname, `'${r.phone}`, r.birthyear, r.gender, r.hometown, r.company, r.starttime, r.note, r.status || 'Mới đăng ký']);
+      const csv = '﻿' + [headers, ...rows].map(row => row.map(c => `"${String(c || '').replace(/"/g, '""')}"`).join(',')).join('
+');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'Ung_Vien_KCN_Chau_Son.csv';
+      a.click();
+    });
+
+    startSSE();
+    render();
+  </script>
+</body>
+</html>
